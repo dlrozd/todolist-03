@@ -1,6 +1,7 @@
 import type {FilterValues, Task} from './App'
 import {Button} from './Button'
-import {useRef} from "react";
+import {useState} from "react";
+import * as React from "react";
 
 type Props = {
     title: string
@@ -12,19 +13,29 @@ type Props = {
 
 export const TodolistItem = ({title, tasks, deleteTask, changeFilter, createNewTask}: Props) => {
 
-    const inputRef = useRef<HTMLInputElement>(null)
+    const [taskTitle, setTaskTitle] = useState('')
+
+    const createTaskHandler = () => {
+        createNewTask(taskTitle)
+        setTaskTitle('')
+    }
+    const changeTaskTitleHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setTaskTitle(e.currentTarget.value)
+    }
+    const createTaskOnEnterHandler = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            createTaskHandler()
+        }
+    }
 
     return (
         <div>
             <h3>{title}</h3>
             <div>
-                <input ref={inputRef}/>
-                <Button title={'+'} onClick={() => {
-                    if (inputRef.current) {
-                        createNewTask(inputRef.current.value)
-                        inputRef.current.value = ''
-                    }
-                }}
+                <input value={taskTitle}
+                       onChange={changeTaskTitleHandler}
+                       onKeyDown={createTaskOnEnterHandler}/>
+                <Button title={'+'} onClick={createTaskHandler}
                 />
             </div>
             {tasks.length === 0 ? (
@@ -32,11 +43,14 @@ export const TodolistItem = ({title, tasks, deleteTask, changeFilter, createNewT
             ) : (
                 <ul>
                     {tasks.map(task => {
+                        const deleteTaskHandler = () => {
+                            deleteTask(task.id)
+                        }
                         return (
                             <li key={task.id}>
                                 <input type="checkbox" checked={task.isDone}/>
                                 <span>{task.title}</span>
-                                <Button title={'x'} onClick={() => deleteTask(task.id)}/>
+                                <Button title={'x'} onClick={deleteTaskHandler}/>
                             </li>
                         )
                     })}
